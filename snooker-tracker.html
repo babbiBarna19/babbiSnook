@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Break">
+<meta name="theme-color" content="#f7f5f0">
+<title>Break — Snooker Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Mono:wght@300;400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f5f0;
+  --bg2: #eeeae2;
+  --surface: #ffffff;
+  --surface2: #f2efe8;
+  --border: #e0dbd0;
+  --border-strong: #c8c2b4;
+  --text: #1c1a16;
+  --text2: #6b6456;
+  --text3: #a09688;
+  --green: #2d6a4f;
+  --green-light: #e8f5ee;
+  --green-mid: #4a9270;
+  --gold: #b5882a;
+  --gold-light: #fdf3df;
+  --danger: #c0392b;
+  --danger-light: #fdf0ee;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.07);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+.screen { display:none; min-height:100vh; padding-bottom:90px; animation: fadeUp 0.22s ease; }
+.screen.active { display:block; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+/* HEADER */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 20px 14px;
+  position: sticky; top:0; z-index:100;
+  display: flex; align-items:center; justify-content:space-between;
+}
+.header-logo { font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:700; color:var(--green); }
+.header-sub { font-size:11px; color:var(--text3); letter-spacing:0.1em; text-transform:uppercase; }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0;
+  background:var(--surface); border-top:1px solid var(--border);
+  display:flex; padding-bottom:env(safe-area-inset-bottom,0px);
+  z-index:200; box-shadow:0 -4px 20px rgba(0,0,0,0.05);
+}
+.nav-btn {
+  flex:1; padding:12px 0 10px; background:none; border:none; cursor:pointer;
+  color:var(--text3); font-family:'DM Sans',sans-serif;
+  font-size:10px; letter-spacing:0.07em; text-transform:uppercase;
+  display:flex; flex-direction:column; align-items:center; gap:4px;
+  transition:color 0.15s;
+}
+.nav-btn.active { color:var(--green); }
+.nav-btn svg { width:20px; height:20px; stroke-width:1.8; }
+
+/* LAYOUT */
+.section { padding:20px 20px 0; }
+.section-label {
+  font-size:11px; text-transform:uppercase; letter-spacing:0.1em;
+  color:var(--text3); margin-bottom:10px; font-weight:500;
+}
+.col-gap { display:flex; flex-direction:column; gap:12px; }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); }
+
+/* HOME */
+.home-hero {
+  padding:28px 20px 20px; background:var(--surface);
+  border-bottom:1px solid var(--border); margin-bottom:20px;
+}
+.home-hero-title {
+  font-family:'Cormorant Garamond',serif; font-size:38px; font-weight:700;
+  color:var(--text); line-height:1.05; margin-bottom:6px;
+}
+.home-hero-title em { color:var(--green); font-style:normal; }
+.home-hero-sub { font-size:14px; color:var(--text2); }
+
+.kpi-row { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:14px; }
+.kpi {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-sm); padding:14px 10px 12px;
+  text-align:center; box-shadow:var(--shadow);
+}
+.kpi-num { font-family:'DM Mono',monospace; font-size:26px; font-weight:500; color:var(--green); line-height:1; margin-bottom:4px; }
+.kpi-lbl { font-size:10px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text3); }
+
+.new-btn {
+  width:100%; padding:17px; background:var(--green); color:white;
+  border:none; border-radius:var(--radius);
+  font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600;
+  cursor:pointer; box-shadow:0 4px 16px rgba(45,106,79,0.28);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:transform 0.12s; margin-bottom:20px;
+}
+.new-btn:active { transform:scale(0.98); }
+
+.session-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:16px; cursor:pointer;
+  box-shadow:var(--shadow); transition:border-color 0.15s;
+}
+.session-card:active { border-color:var(--green); }
+.sc-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+.sc-date { font-family:'DM Mono',monospace; font-size:11px; color:var(--text3); }
+.sc-score { font-family:'Cormorant Garamond',serif; font-size:28px; font-weight:700; color:var(--text); margin-bottom:6px; }
+.sc-breaks { display:flex; flex-wrap:wrap; gap:5px; }
+.break-pill { background:var(--green-light); color:var(--green); border-radius:20px; padding:3px 10px; font-family:'DM Mono',monospace; font-size:12px; font-weight:500; }
+
+/* FORM */
+.form-input {
+  width:100%; padding:14px 16px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius-sm); color:var(--text);
+  font-family:'DM Sans',sans-serif; font-size:16px;
+  outline:none; transition:border-color 0.15s, box-shadow 0.15s;
+  -webkit-appearance:none; appearance:none;
+}
+.form-input:focus { border-color:var(--green); box-shadow:0 0 0 3px rgba(45,106,79,0.1); }
+textarea.form-input { resize:none; min-height:80px; line-height:1.5; }
+
+/* SCORE TABS */
+.tab-row {
+  display:flex; background:var(--bg2); border-radius:var(--radius-sm);
+  padding:3px; margin-bottom:16px;
+}
+.tab {
+  flex:1; padding:9px; background:none; border:none; cursor:pointer;
+  border-radius:8px; font-family:'DM Sans',sans-serif; font-size:13px; font-weight:500;
+  color:var(--text3); transition:all 0.15s;
+}
+.tab.active { background:var(--surface); color:var(--green); box-shadow:var(--shadow); }
+
+.score-direct { display:flex; align-items:center; gap:12px; }
+.score-stepper {
+  width:48px; height:48px; border-radius:50%;
+  background:var(--surface); border:1.5px solid var(--border); color:var(--text);
+  font-size:22px; cursor:pointer; display:flex; align-items:center; justify-content:center;
+  box-shadow:var(--shadow); transition:border-color 0.15s; flex-shrink:0;
+}
+.score-stepper:active { border-color:var(--green); }
+.score-num-input {
+  flex:1; text-align:center;
+  font-family:'DM Mono',monospace; font-size:42px; font-weight:400; color:var(--green);
+  background:none; border:none; outline:none; width:100%;
+}
+
+/* BREAK BUILDER */
+.break-builder {
+  background:var(--green-light); border:1.5px solid rgba(45,106,79,0.18);
+  border-radius:var(--radius); padding:16px; margin-bottom:16px;
+}
+.bb-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.bb-label { font-size:11px; text-transform:uppercase; letter-spacing:0.1em; color:var(--green-mid); font-weight:500; }
+.bb-total { font-family:'DM Mono',monospace; font-size:32px; font-weight:500; color:var(--green); }
+.bb-seq { font-size:12px; color:var(--green-mid); font-family:'DM Mono',monospace; margin-bottom:12px; min-height:18px; line-height:1.4; }
+.balls-grid { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; }
+.ball-btn {
+  width:42px; height:42px; border-radius:50%; border:none; cursor:pointer;
+  font-family:'DM Mono',monospace; font-size:12px; font-weight:500;
+  box-shadow:0 2px 6px rgba(0,0,0,0.2), inset 0 -2px 4px rgba(0,0,0,0.15);
+  display:flex; align-items:center; justify-content:center;
+  transition:transform 0.1s; flex-shrink:0;
+}
+.ball-btn:active { transform:scale(0.88); }
+.ball-r  { background:#c0392b; color:#fff; }
+.ball-y  { background:#d4a017; color:#fff; }
+.ball-g  { background:#27ae60; color:#fff; }
+.ball-br { background:#7d5a3c; color:#fff; }
+.ball-bl { background:#1a6fa0; color:#fff; }
+.ball-p  { background:#c2185b; color:#fff; }
+.ball-k  { background:#1a1a1a; color:#fff; }
+.bb-actions { display:flex; gap:8px; }
+.bb-undo {
+  flex:1; padding:10px; background:white; border:1.5px solid var(--border);
+  border-radius:var(--radius-sm); color:var(--text2); cursor:pointer;
+  font-size:13px; font-family:'DM Sans',sans-serif;
+}
+.bb-commit {
+  flex:2; padding:10px; background:var(--green); border:none;
+  border-radius:var(--radius-sm); color:white; cursor:pointer;
+  font-size:13px; font-weight:500; font-family:'DM Sans',sans-serif;
+}
+
+/* BREAKS LOG */
+.breaks-logged { display:flex; flex-wrap:wrap; gap:6px; min-height:32px; margin-bottom:10px; }
+.break-entry {
+  display:flex; align-items:center; gap:5px;
+  background:var(--gold-light); border:1px solid rgba(181,136,42,0.25);
+  border-radius:20px; padding:4px 10px;
+}
+.be-val { font-family:'DM Mono',monospace; font-size:13px; color:var(--gold); font-weight:500; }
+.be-del { background:none; border:none; color:var(--text3); cursor:pointer; font-size:15px; line-height:1; padding:0 0 0 2px; }
+
+/* SENTIMENT */
+.sentiment-grid { display:flex; gap:8px; margin-bottom:16px; }
+.sentiment-opt {
+  flex:1; padding:12px 4px 10px; background:var(--surface);
+  border:1.5px solid var(--border); border-radius:var(--radius-sm);
+  text-align:center; cursor:pointer; transition:border-color 0.15s, background 0.15s;
+}
+.sentiment-opt.selected { border-color:var(--green); background:var(--green-light); }
+.semoji { font-size:20px; display:block; margin-bottom:3px; }
+.sentiment-opt small { font-size:9px; text-transform:uppercase; letter-spacing:0.07em; color:var(--text3); }
+
+.save-btn {
+  width:100%; padding:17px; background:var(--green); color:white;
+  border:none; border-radius:var(--radius);
+  font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600;
+  cursor:pointer; box-shadow:0 4px 16px rgba(45,106,79,0.28);
+  transition:transform 0.12s; margin-top:8px;
+}
+.save-btn:active { transform:scale(0.98); }
+
+/* HISTORY */
+.history-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:18px; box-shadow:var(--shadow);
+}
+.hc-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+.hc-date { font-family:'DM Mono',monospace; font-size:11px; color:var(--text3); }
+.hc-score { font-family:'Cormorant Garamond',serif; font-size:32px; font-weight:700; color:var(--text); margin-bottom:10px; }
+.hc-row { margin-bottom:10px; }
+.hc-row-label { font-size:10px; text-transform:uppercase; letter-spacing:0.1em; color:var(--text3); margin-bottom:4px; }
+.hc-row-text { font-size:14px; color:var(--text2); line-height:1.5; }
+.hc-chips { display:flex; flex-wrap:wrap; gap:5px; }
+.del-btn {
+  background:none; border:1px solid rgba(192,57,43,0.3);
+  border-radius:var(--radius-sm); color:var(--danger);
+  padding:7px 14px; font-size:12px; cursor:pointer;
+  font-family:'DM Sans',sans-serif; margin-top:10px; transition:background 0.12s;
+}
+.del-btn:active { background:var(--danger-light); }
+
+/* STATS */
+.stat-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.stat-tile {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:18px 16px; box-shadow:var(--shadow);
+}
+.st-icon { font-size:24px; margin-bottom:8px; }
+.st-num { font-family:'DM Mono',monospace; font-size:32px; color:var(--green); line-height:1; }
+.st-lbl { font-size:11px; color:var(--text3); margin-top:3px; text-transform:uppercase; letter-spacing:0.07em; }
+.bar-row { display:flex; align-items:center; gap:10px; margin-bottom:8px; }
+.bar-lbl { font-size:12px; color:var(--text2); min-width:64px; }
+.bar-bg { flex:1; height:8px; background:var(--bg2); border-radius:4px; overflow:hidden; }
+.bar-fill { height:100%; background:var(--green); border-radius:4px; transition:width 0.5s cubic-bezier(.16,1,.3,1); }
+.bar-val { font-family:'DM Mono',monospace; font-size:12px; color:var(--green); min-width:24px; text-align:right; }
+
+/* DATA SCREEN */
+.export-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); margin-bottom:14px;
+}
+.export-card h3 { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:600; margin-bottom:6px; }
+.export-card p { font-size:13px; color:var(--text2); line-height:1.5; margin-bottom:14px; }
+.action-btn {
+  width:100%; padding:13px; background:var(--green); color:white;
+  border:none; border-radius:var(--radius-sm);
+  font-family:'DM Sans',sans-serif; font-size:14px; font-weight:500;
+  cursor:pointer; margin-bottom:8px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  transition:opacity 0.15s;
+}
+.action-btn:active { opacity:0.85; }
+.action-btn.secondary { background:var(--surface); border:1.5px solid var(--border); color:var(--text2); }
+.file-input-wrap { position:relative; overflow:hidden; width:100%; }
+.file-input-wrap input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+.icloud-tip {
+  background:#f0f7ff; border:1px solid #c5ddf5; border-radius:var(--radius-sm);
+  padding:14px; font-size:13px; color:#1a5fa8; line-height:1.6;
+}
+.icloud-tip strong { display:block; margin-bottom:4px; }
+
+/* EMPTY */
+.empty { text-align:center; padding:48px 20px; }
+.empty-icon { font-size:44px; display:block; margin-bottom:12px; opacity:0.45; }
+.empty p { font-size:14px; color:var(--text3); }
+
+/* TOAST */
+.toast {
+  position:fixed; bottom:100px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:var(--text); color:white; padding:10px 20px; border-radius:20px;
+  font-size:13px; font-weight:500; opacity:0;
+  transition:opacity 0.2s, transform 0.2s; z-index:9999;
+  white-space:nowrap; pointer-events:none;
+}
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- ══ HOME ══ -->
+<div id="s-home" class="screen active">
+  <div class="header">
+    <div><div class="header-logo">Break</div><div class="header-sub">Snooker Tracker</div></div>
+    <span style="font-size:22px">🎱</span>
+  </div>
+  <div class="home-hero">
+    <div class="home-hero-title">Your game,<br><em>your record.</em></div>
+    <div class="home-hero-sub">Every frame, break, and lesson</div>
+  </div>
+  <div class="section">
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-num" id="h-sessions">0</div><div class="kpi-lbl">Sessions</div></div>
+      <div class="kpi"><div class="kpi-num" id="h-avg">0</div><div class="kpi-lbl">Avg Score</div></div>
+      <div class="kpi"><div class="kpi-num" id="h-best">0</div><div class="kpi-lbl">Best Break</div></div>
+    </div>
+    <button class="new-btn" onclick="goTo('s-new')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Start New Session
+    </button>
+    <div class="section-label">Recent Sessions</div>
+    <div class="col-gap" id="home-list">
+      <div class="empty"><span class="empty-icon">🎱</span><p>No sessions yet — start playing!</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ NEW SESSION ══ -->
+<div id="s-new" class="screen">
+  <div class="header">
+    <div><div class="header-logo">New Session</div><div class="header-sub">Record Your Game</div></div>
+  </div>
+  <div class="section">
+
+    <div class="section-label">My Score</div>
+    <div class="card" style="padding:16px;margin-bottom:16px">
+      <div class="tab-row">
+        <button class="tab active" id="tab-direct" onclick="setScoreTab('direct')">Type Score</button>
+        <button class="tab" id="tab-build" onclick="setScoreTab('build')">Build with Balls</button>
+      </div>
+      <div id="mode-direct">
+        <div class="score-direct">
+          <button class="score-stepper" onclick="adjustScore(-1)">−</button>
+          <input class="score-num-input" type="number" id="score-val" value="0" min="0" inputmode="numeric" onchange="clampScore()">
+          <button class="score-stepper" onclick="adjustScore(1)">+</button>
+        </div>
+      </div>
+      <div id="mode-build" style="display:none">
+        <div class="break-builder">
+          <div class="bb-top">
+            <span class="bb-label">Current Break</span>
+            <span class="bb-total" id="bb-total">0</span>
+          </div>
+          <div class="bb-seq" id="bb-seq">Tap balls to build a break…</div>
+          <div class="balls-grid">
+            <button class="ball-btn ball-r"  onclick="addBall(1,'R')">1</button>
+            <button class="ball-btn ball-y"  onclick="addBall(2,'Y')">2</button>
+            <button class="ball-btn ball-g"  onclick="addBall(3,'G')">3</button>
+            <button class="ball-btn ball-br" onclick="addBall(4,'Br')">4</button>
+            <button class="ball-btn ball-bl" onclick="addBall(5,'Bl')">5</button>
+            <button class="ball-btn ball-p"  onclick="addBall(6,'P')">6</button>
+            <button class="ball-btn ball-k"  onclick="addBall(7,'K')">7</button>
+          </div>
+          <div class="bb-actions">
+            <button class="bb-undo" onclick="undoBall()">↩ Undo</button>
+            <button class="bb-commit" onclick="commitBreak()">✓ Log Break</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Opponent Score <span style="color:var(--text3);font-weight:300">(optional)</span></div>
+    <input type="number" class="form-input" id="opp-score" placeholder="0" min="0" inputmode="numeric" style="margin-bottom:16px">
+
+    <div class="section-label">Breaks Logged</div>
+    <div class="breaks-logged" id="breaks-log">
+      <span style="font-size:13px;color:var(--text3)">No breaks logged yet</span>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:16px">
+      <input type="number" class="form-input" id="manual-break" placeholder="Manually add break (e.g. 47)" min="1" max="147" inputmode="numeric" style="flex:1">
+      <button onclick="addManualBreak()" style="padding:0 18px;background:var(--green);color:white;border:none;border-radius:var(--radius-sm);font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;flex-shrink:0">+ Add</button>
+    </div>
+
+    <div class="section-label">How did you feel?</div>
+    <div class="sentiment-grid">
+      <div class="sentiment-opt" data-val="terrible" onclick="setSentiment(this)"><span class="semoji">😤</span><small>Terrible</small></div>
+      <div class="sentiment-opt" data-val="poor"     onclick="setSentiment(this)"><span class="semoji">😕</span><small>Poor</small></div>
+      <div class="sentiment-opt" data-val="ok"       onclick="setSentiment(this)"><span class="semoji">😐</span><small>Ok</small></div>
+      <div class="sentiment-opt" data-val="good"     onclick="setSentiment(this)"><span class="semoji">🙂</span><small>Good</small></div>
+      <div class="sentiment-opt" data-val="great"    onclick="setSentiment(this)"><span class="semoji">🔥</span><small>Great</small></div>
+    </div>
+
+    <div class="section-label">What went well?</div>
+    <textarea class="form-input" id="went-well" placeholder="Long pots, safety, positional play…" style="margin-bottom:16px"></textarea>
+
+    <div class="section-label">Needs improvement</div>
+    <textarea class="form-input" id="needs-work" placeholder="Miscues, losing position, nerves…" style="margin-bottom:16px"></textarea>
+
+    <div class="section-label">Issues / Notes</div>
+    <textarea class="form-input" id="issues" placeholder="Slow table, felt off, distracted…" style="margin-bottom:16px"></textarea>
+
+    <button class="save-btn" onclick="saveSession()">Save Session</button>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<!-- ══ HISTORY ══ -->
+<div id="s-history" class="screen">
+  <div class="header">
+    <div><div class="header-logo">History</div><div class="header-sub">All Sessions</div></div>
+  </div>
+  <div class="section" style="padding-top:20px">
+    <div class="col-gap" id="history-list">
+      <div class="empty"><span class="empty-icon">📋</span><p>No sessions yet.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ STATS ══ -->
+<div id="s-stats" class="screen">
+  <div class="header">
+    <div><div class="header-logo">Stats</div><div class="header-sub">Your Progress</div></div>
+  </div>
+  <div class="section" style="padding-top:20px" id="stats-content">
+    <div class="empty"><span class="empty-icon">📊</span><p>Play some sessions to see your stats.</p></div>
+  </div>
+</div>
+
+<!-- ══ DATA ══ -->
+<div id="s-data" class="screen">
+  <div class="header">
+    <div><div class="header-logo">Data</div><div class="header-sub">Backup & Restore</div></div>
+  </div>
+  <div class="section" style="padding-top:20px">
+
+    <div class="export-card">
+      <h3>📤 Export to iCloud</h3>
+      <p>Downloads your data as a JSON file. On iPhone, tap <strong>"Save to Files"</strong> then choose <strong>iCloud Drive</strong> to back it up to the cloud.</p>
+      <button class="action-btn" onclick="exportData()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download snooker-data.json
+      </button>
+      <div class="icloud-tip">
+        <strong>☁️ How to save to iCloud on iPhone:</strong>
+        When the share sheet appears → tap <em>Save to Files</em> → select <em>iCloud Drive</em> → tap Save. Done! Accessible from any Apple device.
+      </div>
+    </div>
+
+    <div class="export-card">
+      <h3>📄 Export as Text Report</h3>
+      <p>A readable summary of all your sessions — great for reviewing on your computer or sharing.</p>
+      <button class="action-btn" onclick="exportReport()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        Download Report (.txt)
+      </button>
+    </div>
+
+    <div class="export-card">
+      <h3>📥 Import / Restore</h3>
+      <p>Restore from a previously exported JSON file. New sessions are <strong>merged</strong> — no duplicates.</p>
+      <div class="file-input-wrap">
+        <button class="action-btn secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Choose File to Import
+        </button>
+        <input type="file" accept=".json" onchange="importData(event)">
+      </div>
+    </div>
+
+    <div class="export-card" style="border-color:rgba(192,57,43,0.25)">
+      <h3 style="color:var(--danger)">🗑 Clear All Data</h3>
+      <p>Permanently removes all sessions from this device. Export a backup first!</p>
+      <button class="action-btn" style="background:var(--danger);margin-bottom:0" onclick="clearAll()">Delete All Sessions</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ NAV ══ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="goTo('s-home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/><path d="M9 21V12h6v9"/></svg>
+    Home
+  </button>
+  <button class="nav-btn" id="nav-new" onclick="goTo('s-new')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+    New
+  </button>
+  <button class="nav-btn" id="nav-history" onclick="goTo('s-history')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    History
+  </button>
+  <button class="nav-btn" id="nav-stats" onclick="goTo('s-stats')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    Stats
+  </button>
+  <button class="nav-btn" id="nav-data" onclick="goTo('s-data')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+    Data
+  </button>
+</nav>
+
+<script>
+const KEY = 'snooker_v2';
+let sessions = JSON.parse(localStorage.getItem(KEY) || '[]');
+let loggedBreaks = [], selectedSentiment = '';
+let currentBreak = {total:0, seq:[]};
+const EMOJI = {terrible:'😤',poor:'😕',ok:'😐',good:'🙂',great:'🔥'};
+function persist() { localStorage.setItem(KEY, JSON.stringify(sessions)); }
+
+// NAV
+const NAV_MAP = {'s-home':'nav-home','s-new':'nav-new','s-history':'nav-history','s-stats':'nav-stats','s-data':'nav-data'};
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(NAV_MAP[id]) document.getElementById(NAV_MAP[id]).classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='s-home') renderHome();
+  if(id==='s-history') renderHistory();
+  if(id==='s-stats') renderStats();
+  if(id==='s-new') resetNew();
+}
+
+// SCORE MODE
+function setScoreTab(tab) {
+  document.getElementById('mode-direct').style.display = tab==='direct'?'':'none';
+  document.getElementById('mode-build').style.display  = tab==='build'?'':'none';
+  document.getElementById('tab-direct').classList.toggle('active', tab==='direct');
+  document.getElementById('tab-build').classList.toggle('active', tab==='build');
+}
+function adjustScore(d) {
+  const el = document.getElementById('score-val');
+  el.value = Math.max(0,(parseInt(el.value)||0)+d);
+}
+function clampScore() {
+  const el = document.getElementById('score-val');
+  if(isNaN(parseInt(el.value))||parseInt(el.value)<0) el.value=0;
+}
+
+// BREAK BUILDER
+function addBall(pts,code) {
+  currentBreak.total+=pts; currentBreak.seq.push({pts,code}); updateBB();
+}
+function undoBall() {
+  if(!currentBreak.seq.length) return;
+  const b=currentBreak.seq.pop(); currentBreak.total-=b.pts; updateBB();
+}
+function updateBB() {
+  document.getElementById('bb-total').textContent=currentBreak.total;
+  document.getElementById('bb-seq').textContent=
+    currentBreak.seq.length ? currentBreak.seq.map(b=>b.code+'('+b.pts+')').join(' → ') : 'Tap balls to build a break…';
+}
+function commitBreak() {
+  if(!currentBreak.total) return;
+  loggedBreaks.push(currentBreak.total);
+  currentBreak={total:0,seq:[]}; updateBB(); renderBreaksLog();
+  document.getElementById('score-val').value=loggedBreaks.reduce((a,b)=>a+b,0);
+}
+function addManualBreak() {
+  const v=parseInt(document.getElementById('manual-break').value);
+  if(!v||v<1) return;
+  loggedBreaks.push(v);
+  document.getElementById('manual-break').value='';
+  renderBreaksLog();
+}
+function removeBreak(i) { loggedBreaks.splice(i,1); renderBreaksLog(); }
+function renderBreaksLog() {
+  const el=document.getElementById('breaks-log');
+  if(!loggedBreaks.length){ el.innerHTML='<span style="font-size:13px;color:var(--text3)">No breaks logged yet</span>'; return; }
+  el.innerHTML=loggedBreaks.map((b,i)=>`<div class="break-entry"><span class="be-val">${b}</span><button class="be-del" onclick="removeBreak(${i})">×</button></div>`).join('');
+}
+
+// SENTIMENT
+function setSentiment(el) {
+  document.querySelectorAll('.sentiment-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected'); selectedSentiment=el.dataset.val;
+}
+
+// SAVE
+function saveSession() {
+  const s={
+    id:Date.now(),
+    date:new Date().toLocaleString('en-GB',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}),
+    score:parseInt(document.getElementById('score-val').value)||0,
+    oppScore:parseInt(document.getElementById('opp-score').value)||null,
+    breaks:[...loggedBreaks],
+    sentiment:selectedSentiment,
+    wentWell:document.getElementById('went-well').value.trim(),
+    needsWork:document.getElementById('needs-work').value.trim(),
+    issues:document.getElementById('issues').value.trim(),
+  };
+  sessions.unshift(s); persist(); showToast('Session saved ✓'); goTo('s-home');
+}
+
+function resetNew() {
+  document.getElementById('score-val').value=0;
+  document.getElementById('opp-score').value='';
+  document.getElementById('went-well').value='';
+  document.getElementById('needs-work').value='';
+  document.getElementById('issues').value='';
+  document.getElementById('manual-break').value='';
+  loggedBreaks=[]; currentBreak={total:0,seq:[]}; selectedSentiment='';
+  document.querySelectorAll('.sentiment-opt').forEach(o=>o.classList.remove('selected'));
+  setScoreTab('direct'); updateBB(); renderBreaksLog();
+}
+
+// RENDER HOME
+function renderHome() {
+  document.getElementById('h-sessions').textContent=sessions.length;
+  document.getElementById('h-avg').textContent=sessions.length?Math.round(sessions.reduce((s,x)=>s+x.score,0)/sessions.length):0;
+  const allB=sessions.flatMap(s=>s.breaks);
+  document.getElementById('h-best').textContent=allB.length?Math.max(...allB):0;
+  const el=document.getElementById('home-list');
+  if(!sessions.length){el.innerHTML='<div class="empty"><span class="empty-icon">🎱</span><p>No sessions yet — start playing!</p></div>';return;}
+  el.innerHTML=sessions.slice(0,6).map(s=>`
+    <div class="session-card">
+      <div class="sc-top"><span class="sc-date">${s.date}</span><span style="font-size:20px">${s.sentiment?EMOJI[s.sentiment]:''}</span></div>
+      <div class="sc-score">${s.score}${s.oppScore!=null?' — '+s.oppScore:''}</div>
+      <div class="sc-breaks">${s.breaks.length?s.breaks.map(b=>`<span class="break-pill">Break ${b}</span>`).join(''):'<span style="font-size:12px;color:var(--text3)">No breaks</span>'}</div>
+    </div>`).join('');
+}
+
+// RENDER HISTORY
+function renderHistory() {
+  const el=document.getElementById('history-list');
+  if(!sessions.length){el.innerHTML='<div class="empty"><span class="empty-icon">📋</span><p>No sessions yet.</p></div>';return;}
+  el.innerHTML=sessions.map((s,i)=>`
+    <div class="history-card">
+      <div class="hc-header"><span class="hc-date">${s.date}</span><span style="font-size:22px">${s.sentiment?EMOJI[s.sentiment]:''}</span></div>
+      <div class="hc-score">${s.score}${s.oppScore!=null?' — '+s.oppScore:''}</div>
+      ${s.breaks.length?`<div class="hc-row"><div class="hc-row-label">Breaks</div><div class="hc-chips">${s.breaks.map(b=>`<span class="break-pill">${b}</span>`).join('')}</div></div>`:''}
+      ${s.wentWell?`<div class="hc-row"><div class="hc-row-label">✅ Went Well</div><div class="hc-row-text">${s.wentWell}</div></div>`:''}
+      ${s.needsWork?`<div class="hc-row"><div class="hc-row-label">🔧 Needs Work</div><div class="hc-row-text">${s.needsWork}</div></div>`:''}
+      ${s.issues?`<div class="hc-row"><div class="hc-row-label">⚠️ Issues</div><div class="hc-row-text">${s.issues}</div></div>`:''}
+      <button class="del-btn" onclick="deleteSession(${i})">Delete Session</button>
+    </div>`).join('');
+}
+function deleteSession(i) {
+  if(!confirm('Delete this session?')) return;
+  sessions.splice(i,1); persist(); renderHistory();
+}
+
+// RENDER STATS
+function renderStats() {
+  const el=document.getElementById('stats-content');
+  if(!sessions.length){el.innerHTML='<div class="empty"><span class="empty-icon">📊</span><p>Play some sessions first.</p></div>';return;}
+  const allB=sessions.flatMap(s=>s.breaks);
+  const bestB=allB.length?Math.max(...allB):0;
+  const avgB=allB.length?Math.round(allB.reduce((a,b)=>a+b,0)/allB.length):0;
+  const bestS=Math.max(...sessions.map(s=>s.score));
+  const avgS=Math.round(sessions.reduce((s,x)=>s+x.score,0)/sessions.length);
+  const sc={terrible:0,poor:0,ok:0,good:0,great:0};
+  sessions.forEach(s=>{if(s.sentiment)sc[s.sentiment]++;});
+  const maxSC=Math.max(...Object.values(sc),1);
+  const last5=sessions.slice(0,5).map(s=>s.score).reverse();
+  const maxL=Math.max(...last5,1);
+  el.innerHTML=`
+    <div class="stat-row">
+      <div class="stat-tile"><div class="st-icon">🏆</div><div class="st-num">${bestB}</div><div class="st-lbl">Best Break</div></div>
+      <div class="stat-tile"><div class="st-icon">📐</div><div class="st-num">${avgB}</div><div class="st-lbl">Avg Break</div></div>
+      <div class="stat-tile"><div class="st-icon">🎯</div><div class="st-num">${bestS}</div><div class="st-lbl">Best Score</div></div>
+      <div class="stat-tile"><div class="st-icon">📊</div><div class="st-num">${avgS}</div><div class="st-lbl">Avg Score</div></div>
+    </div>
+    <div class="section-label">Mood Breakdown</div>
+    <div class="card" style="padding:16px;margin-bottom:14px">
+      ${['great','good','ok','poor','terrible'].map(s=>`
+        <div class="bar-row">
+          <span class="bar-lbl">${EMOJI[s]} ${s}</span>
+          <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(sc[s]/maxSC*100)}%"></div></div>
+          <span class="bar-val">${sc[s]}</span>
+        </div>`).join('')}
+    </div>
+    ${last5.length>1?`
+    <div class="section-label">Last ${last5.length} Scores</div>
+    <div class="card" style="padding:16px;margin-bottom:14px">
+      ${last5.map((v,i)=>`
+        <div class="bar-row">
+          <span class="bar-lbl">Game ${i+1}</span>
+          <div class="bar-bg"><div class="bar-fill" style="width:${Math.round(v/maxL*100)}%"></div></div>
+          <span class="bar-val">${v}</span>
+        </div>`).join('')}
+    </div>`:''}
+    <p style="font-size:13px;color:var(--text3);margin-bottom:20px">
+      Sessions: <strong style="color:var(--text)">${sessions.length}</strong> &nbsp;·&nbsp;
+      Breaks tracked: <strong style="color:var(--text)">${allB.length}</strong>
+    </p>`;
+}
+
+// EXPORT / IMPORT
+function exportData() {
+  if(!sessions.length){showToast('No data to export');return;}
+  const blob=new Blob([JSON.stringify({exported:new Date().toISOString(),sessions},null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='snooker-data-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  showToast('Tap "Save to Files" → iCloud Drive ☁️');
+}
+function exportReport() {
+  if(!sessions.length){showToast('No data to export');return;}
+  let t='SNOOKER SESSION REPORT\nGenerated: '+new Date().toLocaleString()+'\n'+'─'.repeat(40)+'\n\n';
+  sessions.forEach((s,i)=>{
+    t+=`SESSION ${i+1} — ${s.date}\n`;
+    t+=`Score: ${s.score}${s.oppScore!=null?' vs '+s.oppScore:''}\n`;
+    if(s.breaks.length) t+=`Breaks: ${s.breaks.join(', ')}\n`;
+    if(s.sentiment) t+=`Feeling: ${s.sentiment}\n`;
+    if(s.wentWell) t+=`Went well: ${s.wentWell}\n`;
+    if(s.needsWork) t+=`Needs work: ${s.needsWork}\n`;
+    if(s.issues) t+=`Issues: ${s.issues}\n`;
+    t+='\n';
+  });
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));
+  a.download='snooker-report-'+new Date().toISOString().slice(0,10)+'.txt';
+  a.click();
+  showToast('Report downloaded ✓');
+}
+function importData(e) {
+  const file=e.target.files[0]; if(!file) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try {
+      const data=JSON.parse(ev.target.result);
+      const imp=data.sessions||data;
+      if(!Array.isArray(imp)) throw new Error();
+      const ids=new Set(sessions.map(s=>s.id));
+      const fresh=imp.filter(s=>!ids.has(s.id));
+      sessions=[...sessions,...fresh].sort((a,b)=>b.id-a.id);
+      persist(); showToast(`Imported ${fresh.length} session(s) ✓`);
+    } catch{ showToast('Import failed — check file format'); }
+  };
+  r.readAsText(file); e.target.value='';
+}
+function clearAll() {
+  if(!confirm('Delete ALL sessions? Make sure you have a backup!')) return;
+  sessions=[]; persist(); showToast('All data cleared');
+}
+
+// TOAST
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+renderHome();
+</script>
+</body>
+</html>
